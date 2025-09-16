@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Editar Perro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-orange-100 p-8">
+  <h1 class="text-2xl font-bold mb-4">Editar Perro</h1>
+
+  <form id="form-editar" class="space-y-4 bg-white p-6 rounded shadow-md w-96 mx-auto">
+    <input type="text" name="nombre" placeholder="Nombre" class="border p-2 w-full" required>
+    <input type="text" name="raza" placeholder="Raza" class="border p-2 w-full" required>
+    <input type="number" name="edad" placeholder="Edad" class="border p-2 w-full" required>
+    <button type="submit" class="bg-gradient-to-r from-orange-400 to-red-500 text-white px-4 py-2 rounded w-full">
+      Guardar cambios
+    </button>
+  </form>
+  <div class="text-center mt-4">
+    <a href="index.html" class="text-blue-500 hover:underline">Cancelar</a>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const id = urlParams.get("id");
+
+    async function cargarDatos() {
+      const res = await fetch("/perros");
+      const data = await res.json();
+      const perro = data[id];
+
+      document.querySelector("[name=nombre]").value = perro.nombre;
+      document.querySelector("[name=raza]").value = perro.raza;
+      document.querySelector("[name=edad]").value = perro.edad;
+    }
+
+    document.getElementById("form-editar").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const datos = {
+        nombre: e.target.nombre.value,
+        raza: e.target.raza.value,
+        edad: e.target.edad.value
+      };
+
+      await fetch("/perros/" + id, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(datos)
+      });
+
+      window.location.href = "index.html";
+    });
+
+    cargarDatos();
+  </script>
+</body>
+</html>

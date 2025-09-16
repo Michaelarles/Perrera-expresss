@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Agregar Perro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="p-6 bg-gray-100">
+  <h1 class="text-2xl font-bold mb-6 text-center">Agregar/Editar Perro</h1>
+
+  <form id="formPerro" class="max-w-md mx-auto bg-white p-6 rounded shadow-md">
+    <input type="text" id="nombre" placeholder="Nombre" class="border p-2 rounded w-full mb-3" required>
+    <input type="text" id="raza" placeholder="Raza" class="border p-2 rounded w-full mb-3" required>
+    <input type="number" id="edad" placeholder="Edad" class="border p-2 rounded w-full mb-3" required>
+    <button type="submit" class="bg-gradient-to-r from-orange-400 to-red-500 text-white px-4 py-2 rounded hover:bg-green-600 w-full">Guardar</button>
+  </form>
+
+  <div class="text-center mt-4">
+    <a href="index.html" class="text-blue-500 hover:underline">Volver a la lista</a>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id");
+
+    // Si viene con id, es edición: cargamos datos
+    if (id !== null) {
+      fetch(`/perros`)
+        .then(res => res.json())
+        .then(perros => {
+          const perro = perros[id];
+          if (perro) {
+            document.getElementById("nombre").value = perro.nombre;
+            document.getElementById("raza").value = perro.raza;
+            document.getElementById("edad").value = perro.edad;
+          }
+        });
+    }
+
+    document.getElementById("formPerro").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const nombre = document.getElementById("nombre").value;
+      const raza = document.getElementById("raza").value;
+      const edad = document.getElementById("edad").value;
+
+      if (id !== null) {
+        // actualización
+        await fetch(`/perros/${id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nombre, raza, edad }),
+        });
+      } else {
+        // creación
+        await fetch("/perros", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nombre, raza, edad }),
+        });
+      }
+
+      window.location.href = "index.html"; // volver a lista
+    });
+  </script>
+</body>
+</html>
